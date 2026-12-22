@@ -60,6 +60,8 @@ namespace API.Services
                                                   BRANCH_NAME = b.BRANCH_NAME ?? d.BRANCH_CODE,
                                                   NOTARIS_CODE = d.NOTARIS_CODE,
                                                   NOTARIS_NAME = t.NOTARIS_NAME,
+                                                  PROVINSI_NOTARIS = t.PROVINSI,
+                                                  KOTA_NOTARIS = t.KOTA,
                                                   NO_REGISTRASI = d.NO_REGISTRASI,
                                                   NO_VOUCHER = d.NO_VOUCHER,
                                                   NO_PEMBIAYAAN = d.NO_PEMBIAYAAN,
@@ -71,6 +73,7 @@ namespace API.Services
                                                   TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                                                   ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                                                   NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                                                  EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                                                   NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                                                   JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                                                   MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,
@@ -320,6 +323,8 @@ namespace API.Services
                                                BRANCH_NAME = b.BRANCH_NAME ?? d.BRANCH_CODE,
                                                NOTARIS_CODE = d.NOTARIS_CODE,
                                                NOTARIS_NAME = t.NOTARIS_NAME,
+                                               PROVINSI_NOTARIS = t.PROVINSI,
+                                               KOTA_NOTARIS = t.KOTA,
                                                NO_REGISTRASI = d.NO_REGISTRASI,
                                                NO_VOUCHER = d.NO_VOUCHER,
                                                NO_PEMBIAYAAN = d.NO_PEMBIAYAAN,
@@ -331,6 +336,7 @@ namespace API.Services
                                                TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                                                ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                                                NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                                               EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                                                NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                                                JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                                                MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,
@@ -558,6 +564,8 @@ namespace API.Services
                                                BRANCH_NAME = b.BRANCH_NAME ?? d.BRANCH_CODE,
                                                NOTARIS_CODE = d.NOTARIS_CODE,
                                                NOTARIS_NAME = t.NOTARIS_NAME,
+                                               PROVINSI_NOTARIS = t.PROVINSI,
+                                               KOTA_NOTARIS = t.KOTA,
                                                NO_REGISTRASI = d.NO_REGISTRASI,
                                                NO_VOUCHER = d.NO_VOUCHER,
                                                NO_PEMBIAYAAN = d.NO_PEMBIAYAAN,
@@ -569,6 +577,7 @@ namespace API.Services
                                                TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                                                ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                                                NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                                               EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                                                NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                                                JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                                                MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,
@@ -857,6 +866,86 @@ namespace API.Services
 
 
 
+        public async Task<ResponseModel> GetForRoya_Keyset(Principal UserCurrent, ParamData Param, CancellationToken cancellationToken = default)
+        {
+            var startDate = Param.InsertDate.ToDateTime(TimeOnly.MinValue);
+            var endDate = startDate.AddDays(1);
+            IQueryable<FIDUSIA_ROYA> query = from c in _dbContext.FidusiaRoya.AsNoTracking()
+                                                    where (c.CREATED_DATE.HasValue && c.CREATED_DATE >= startDate && c.CREATED_DATE < endDate)
+                                                    select c;
+
+            // ===============================
+            // KEYSET CONDITION
+            // ===============================
+            //if (Param.StartRecord > 0)
+            //{
+            //    query = query.Where(x => x.ID > Param.StartRecord);
+            //}
+
+            // ===============================
+            // User Filter
+            // ===============================
+            if (UserCurrent.UserType == ConstantaData.INTERNAL)
+            {
+                query = query.Where(x => x.CLIENT_CODE == UserCurrent.ClientCode);
+            }
+
+            if (!string.IsNullOrEmpty(Param.CustomerCode))
+            {
+                query = query.Where(x => x.CUSTOMER_CODE == Param.CustomerCode);
+            }
+
+
+            // ===============================
+            // Search (PostgreSQL Friendly)
+            // ===============================
+            if (!string.IsNullOrEmpty(Param.ParamSearch))
+            {
+                var search = Param.ParamSearch.Trim();
+                if (bool.TryParse(search, out bool sts))
+                {
+                    query = query.Where(x => (x.ISAHU == sts));
+                }
+                else
+                {
+                    query = query.Where(x =>
+                        (x.CLIENT_CODE != null && EF.Functions.ILike(x.CLIENT_CODE, $"%{search}%")) ||
+                        (x.CUSTOMER_CODE != null && EF.Functions.ILike(x.CUSTOMER_CODE, $"%{search}%")) ||
+                        (x.NOMOR_SERTIFIKAT != null && EF.Functions.ILike(x.NOMOR_SERTIFIKAT, $"%{search}%")) ||
+                        (x.NOTARIS_CODE != null && EF.Functions.ILike(x.NOTARIS_CODE, $"%{search}%")) ||
+                        (x.NOTARIS_NAME != null && EF.Functions.ILike(x.NOTARIS_NAME, $"%{search}%")) ||
+                        (x.KEDUDUKAN_NOTARIS != null && EF.Functions.ILike(x.KEDUDUKAN_NOTARIS, $"%{search}%")) ||
+                        (x.STATUS != null && EF.Functions.ILike(x.STATUS, $"%{search}%")) 
+                    );
+
+                    if (DateTime.TryParseExact(search, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        var ds = parsedDate.Date;
+                        var de = ds.AddDays(1);
+                        query = query.Where(x =>
+                                (x.TANGGAL_SERTIFIKAT.HasValue && x.TANGGAL_SERTIFIKAT >= ds && x.TANGGAL_SERTIFIKAT < de) ||
+                                (x.TANGGAL_LUNAS_UTANG.HasValue && x.TANGGAL_LUNAS_UTANG >= ds && x.TANGGAL_LUNAS_UTANG < de)
+                        );
+                    }
+                }
+            }
+
+            // ===============================
+            // ORDER + LIMIT
+            // ===============================
+
+            // Pagination and execution
+            var total = await query.CountAsync();
+            var dataList = await query
+                .OrderBy(x => x.ID)
+                .Skip(Param.StartTake)
+                .Take(Param.PageSize)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+            return new ResponseModel(ResponseCode.OK, "Success", total, dataList);
+        }
+
+
         public async Task<ResponseModel> GetForAHU(Principal UserCurrent, ParamData Param, CancellationToken cancellationToken = default)
         {
             //var insertDateUtc = DateTime.SpecifyKind(Param.InsertDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
@@ -899,6 +988,7 @@ namespace API.Services
                         TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                         ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                         NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                        EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                         NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                         JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                         MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,
@@ -1200,6 +1290,7 @@ namespace API.Services
                     TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                     ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                     NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                    EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                     NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                     JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                     MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,
@@ -1500,6 +1591,7 @@ namespace API.Services
                     TIPE_PEMBERIFIDUSIA = d.TIPE_PEMBERIFIDUSIA,
                     ID_PEMBERIFIDUSIA = d.ID_PEMBERIFIDUSIA,
                     NPWP_PEMBERIFIDUSIA = d.NPWP_PEMBERIFIDUSIA,
+                    EMAIL_PEMBERIFIDUSIA = d.EMAIL_PEMBERIFIDUSIA,
                     NAMA_PEMBERIFIDUSIA = d.NAMA_PEMBERIFIDUSIA,
                     JK_PEMBERIFIDUSIA = d.JK_PEMBERIFIDUSIA,
                     MARITAL_PEMBERIFIDUSIA = d.MARITAL_PEMBERIFIDUSIA,

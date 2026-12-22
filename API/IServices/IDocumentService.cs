@@ -17,7 +17,8 @@ namespace API.IServices
         public Task<bool> DeleteDocument(Principal UserCurrent, int Id, CancellationToken cancellationToken = default);
         
         public Task<bool> StatusAhuDocument(Principal UserCurrent, ParamStatus Param, CancellationToken cancellationToken = default);
-        
+
+        public Task<bool> StatusRejectedAhuDocument(Principal UserCurrent, ParamStatus Param, CancellationToken cancellationToken = default);
         public Task<bool> UpdateNotarisDocument(Principal UserCurrent, ParamNotaris Param, CancellationToken cancellationToken = default);
         
         

@@ -161,6 +161,45 @@ namespace API.Services
             }
         }
 
+
+        public async Task<bool> StatusRejectedAhuDocument(Principal UserCurrent, ParamStatus Param, CancellationToken cancellationToken = default)
+        {
+            var joinedResults = _dbContext.Documents.Where(x => x.ID.Equals(Param.ID) && x.DELETED_STATUS.Equals(false)).AsQueryable();
+
+            if (UserCurrent.UserType == ConstantaData.INTERNAL)
+            {
+                joinedResults = joinedResults.Where(x => x.CLIENT_CODE == UserCurrent.ClientCode);
+            }
+
+            var result = await joinedResults.FirstOrDefaultAsync(cancellationToken);
+
+            if (result == null)
+            {
+                return false;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(Param.NOTARIS_CODE) && string.IsNullOrEmpty(result.NOTARIS_CODE))
+                {
+                    result.NOTARIS_CODE = Param.NOTARIS_CODE;
+                }
+
+                if (!string.IsNullOrEmpty(Param.NO_VOUCHER))
+                {
+                    result.NO_VOUCHER = Param.NO_VOUCHER;
+                }
+
+                if (!string.IsNullOrEmpty(Param.MESSAGES) && Param.MESSAGES.Contains("Terdaftar"))
+                {
+                    result.MESSAGES = Param.MESSAGES;
+                }
+                result.AHU_STATUS = false;
+                _dbContext.Documents.Update(result);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+                _dbContext.ChangeTracker.Clear();
+                return true;
+            }
+        }
         public async Task<bool> UpdateNotarisDocument(Principal UserCurrent, ParamNotaris Param, CancellationToken cancellationToken = default)
         {
             var joinedResults = _dbContext.Documents.Where(x => x.ID.Equals(Param.ID) && x.DELETED_STATUS.Equals(false)).AsQueryable();

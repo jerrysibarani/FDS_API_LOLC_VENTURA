@@ -28,6 +28,9 @@ namespace API.Data
         public DbSet<DOCUMENTS_FILE> DocumentsFile { get; set; }
         public DbSet<DOCUMENTS_IMPORT> DocumentsImport { get; set; }
         public DbSet<HISTORY_CERTIFICATE> HistoriesCertificates { get; set; }
+        public DbSet<FIDUSIA_ROYA> FidusiaRoya { get; set; }
+
+        
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder); // Ensure base method is called

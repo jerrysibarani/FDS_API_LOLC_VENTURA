@@ -85,5 +85,21 @@ namespace API.Controllers
         }
 
 
+
+        [HttpPost("ForRoya")]
+        public async Task<ActionResult> ForRoya(ParamData param, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _dataService.GetForRoya_Keyset(CurrentUser, param, cancellationToken);
+                if (result == null) return NotFound("Data not found");
+                return Ok(JsonConvert.SerializeObject(result, Formatting.Indented));
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
     }
 }

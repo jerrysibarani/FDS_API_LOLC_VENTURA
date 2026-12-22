@@ -136,7 +136,34 @@ namespace API.Controllers
         }
 
 
-        
+        [HttpPost("RejectedAhu")]
+        public async Task<ActionResult> RejectedAhu(ParamStatus param, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (param == null)
+                {
+                    return BadRequest("Parameters data is null.");
+                }
+
+                var result = await _documentService.StatusRejectedAhuDocument(CurrentUser, param, cancellationToken);
+
+                if (result)
+                {
+                    return Ok(JsonConvert.SerializeObject(new ResponseModel(ResponseCode.OK, "Success", 0, string.Empty), Formatting.Indented));
+                }
+                else
+                {
+                    return BadRequest("Failed Update Documents");
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
         [HttpPost("UpdateNotaris")]
         public async Task<ActionResult> UpdateNotaris(ParamNotaris param, CancellationToken cancellationToken)
         {

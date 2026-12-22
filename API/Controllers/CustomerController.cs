@@ -66,7 +66,7 @@ namespace API.Controllers
         {
             try
             {
-                var result = await _customerService.GetAllCustomer(CurrentUser, cancellationToken);
+                var result = await _customerService.GetDataCustomer(CurrentUser, cancellationToken);
 
                 if (result == null || !result.Any()) return NotFound("Data not found");
 

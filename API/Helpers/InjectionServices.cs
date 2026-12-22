@@ -24,7 +24,8 @@ namespace API.Helpers
             services.AddScoped<ICustomerService, CustomerService>();
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<IHistoryCertificateService, HistoryCertificateService>();
-            
+            services.AddScoped<IFidusiaRoyaService, FidusiaRoyaService>();
+
         }
     }
 }

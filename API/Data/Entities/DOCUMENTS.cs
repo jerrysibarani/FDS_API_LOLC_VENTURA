@@ -24,6 +24,7 @@ namespace API.Data.Entities
         public string? TIPE_PEMBERIFIDUSIA { get; set; }
         public string? ID_PEMBERIFIDUSIA { get; set; }
         public string? NPWP_PEMBERIFIDUSIA { get; set; }
+        public string? EMAIL_PEMBERIFIDUSIA { get; set; }
         public string? NAMA_PEMBERIFIDUSIA { get; set; }
         public string? JK_PEMBERIFIDUSIA { get; set; }
         public string? MARITAL_PEMBERIFIDUSIA { get; set; }

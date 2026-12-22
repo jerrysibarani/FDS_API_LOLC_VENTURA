@@ -14,6 +14,10 @@ namespace API.IServices
 
 
 
+        public Task<ResponseModel> GetForRoya_Keyset(Principal UserCurrent, ParamData Param, CancellationToken cancellationToken = default);
+
+
+
 
         public Task<ResponseModel> GetForAHU(Principal UserCurrent, ParamData Param, CancellationToken cancellationToken = default);
         public Task<ResponseModel> GetForCertificate(Principal UserCurrent, ParamData Param, CancellationToken cancellationToken = default);
